@@ -1,0 +1,104 @@
+{
+  "name": "mssql-aws-secrets",
+  "displayName": "MSSQL AWS Secrets Manager",
+  "description": "Connect to SQL Servers using credentials from AWS Secrets Manager",
+  "version": "0.1.0",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/joe-yeomans/vscode-mssql-aws-secrets"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": ["Other"],
+  "activationEvents": [],
+  "main": "./dist/extension.js",
+  "extensionDependencies": [
+    "ms-mssql.mssql"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "mssql-aws-secrets.connect",
+        "title": "MSSQL: Connect via AWS Secrets"
+      },
+      {
+        "command": "mssql-aws-secrets.syncAll",
+        "title": "MSSQL: Sync All AWS Secrets Connections"
+      }
+    ],
+    "configuration": {
+      "title": "MSSQL AWS Secrets",
+      "properties": {
+        "mssqlAwsSecrets.awsRegion": {
+          "type": "string",
+          "default": "",
+          "description": "AWS region for Secrets Manager (e.g. eu-west-1). Leave empty to use your default AWS config."
+        },
+        "mssqlAwsSecrets.servers": {
+          "type": "array",
+          "default": [],
+          "description": "SQL Server connections with AWS Secrets Manager credentials.",
+          "items": {
+            "type": "object",
+            "required": ["name", "host"],
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Display name for this server"
+              },
+              "host": {
+                "type": "string",
+                "description": "SQL Server hostname or IP"
+              },
+              "port": {
+                "type": "number",
+                "default": 1433,
+                "description": "SQL Server port"
+              },
+              "database": {
+                "type": "string",
+                "default": "master",
+                "description": "Default database to connect to"
+              },
+              "secretId": {
+                "type": "string",
+                "description": "Optional override. If omitted, the secret is looked up automatically from the RDS instance matching this host."
+              },
+              "group": {
+                "type": "string",
+                "description": "Connection group name for organising servers in the SQL Server panel"
+              },
+              "env": {
+                "type": "object",
+                "default": {},
+                "description": "Environment variables to set when fetching this server's secret (e.g. { \"AWS_PROFILE\": \"production\" })",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "esbuild ./src/extension.ts --bundle --outfile=dist/extension.js --external:vscode --format=cjs --platform=node --minify",
+    "watch": "esbuild ./src/extension.ts --bundle --outfile=dist/extension.js --external:vscode --format=cjs --platform=node --watch",
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "^1.85.0",
+    "esbuild": "^0.20.0",
+    "typescript": "^5.4.0"
+  },
+  "dependencies": {
+    "@aws-sdk/client-rds": "^3.500.0",
+    "@aws-sdk/client-secrets-manager": "^3.500.0",
+    "@aws-sdk/credential-provider-ini": "^3.500.0",
+    "@aws-sdk/credential-provider-sso": "^3.500.0"
+  }
+}
